@@ -1,34 +1,24 @@
-# Kamera Native — Android Kotlin + CameraX
+# Kamera Native (CameraX)
 
-Aplikasi menggunakan UI Android native dan CameraX. Tidak memakai WebView, HTML, atau JavaScript runtime.
-
-## Implementasi dalam proyek
-- Preview kamera native, kamera depan/belakang.
-- Foto JPEG dan video MP4 ke `DCIM/Kamera`.
-- Live Photo: CameraX merekam klip singkat bersamaan dengan foto, lalu menggabungkan MP4 ke satu JPEG dengan metadata XMP Motion Photo (GCamera MicroVideoOffset).
-- Tombol/panel native dengan gaya kaca transparan, gradasi, outline, elevation, dan blur di dialog pada Android 12+.
-- Zoom yang dibatasi kemampuan perangkat, tap-to-focus, torch/flash, exposure.
-- Timer 3 dan 10 detik, rasio 4:3/16:9/1:1, grid 3x3.
-- Sepuluh filter foto.
-- Mode Video, Foto, Potret, Malam, Persegi.
-- Pilihan target kualitas video melalui CameraX.
-
-## Catatan kompatibilitas dan batasan
-- Motion Photo disimpan sebagai satu file JPEG dengan MP4 terlampir dan metadata XMP gaya Google Camera. Tidak semua aplikasi galeri Android menampilkan animasi Motion Photo; kompatibilitas perlu diuji pada perangkat/galeri tujuan.
-- Liquid Glass di sini adalah pendekatan native (transparansi, gradasi, stroke, elevation, blur pada dialog Android 12+), bukan replika piksel-per-piksel antarmuka iOS.
-- Mode Potret dan Malam adalah efek software sederhana, bukan segmentasi kedalaman atau computational photography multi-frame.
-- Filter diterapkan pada hasil foto, belum pada preview/rekaman video.
-- HEIF/HEIC, penguncian FPS sensor secara manual, viewer internal, dan fokus manual slider belum tersedia.
-- Kualitas video, zoom, flash, exposure, dan dukungan simultan foto+video mengikuti kemampuan perangkat.
-- Proyek belum dapat saya build atau uji pada perangkat fisik dalam sesi ini. Jalankan GitHub Actions untuk mengetahui hasil build sebenarnya.
-
-## Build dengan GitHub Actions
-1. Buat repository GitHub baru.
-2. Upload **isi folder proyek ini** ke root repository (`app`, `.github`, `build.gradle`, `settings.gradle`, `gradle.properties`, dan README).
-3. Buka tab **Actions**.
-4. Pilih workflow **Build APK** lalu klik **Run workflow**.
-5. Setelah selesai, buka hasil run dan unduh artifact **KameraNative-debug-apk**.
-6. Instal APK debug pada Android dan izinkan akses kamera/mikrofon bila diminta.
+Project Android Kotlin native — tidak memakai WebView/HTML. Basis ini menyediakan:
+- Preview kamera native dengan CameraX
+- Foto JPEG ke `DCIM/KameraNative`
+- Rekam video MP4 ke `DCIM/KameraNative`
+- Kamera depan/belakang
+- Zoom dengan batas kemampuan perangkat
+- Torch/flash dan tap-to-focus
+- Pemilihan kualitas video tertinggi yang didukung perangkat
+- GitHub Actions untuk build APK
 
 ## Build lokal
-Buka folder proyek di Android Studio dengan JDK 17, tunggu Gradle Sync, lalu jalankan `assembleDebug`.
+Buka folder ini melalui Android Studio (JDK 17), tunggu Gradle Sync, lalu jalankan `assembleDebug`.
+
+## Build lewat GitHub
+1. Buat repository baru di GitHub.
+2. Upload seluruh isi folder project ini (folder `app`, `.github`, `build.gradle`, `settings.gradle`, dan `gradle.properties`) ke root repository.
+3. Buka tab **Actions**.
+4. Pilih workflow **Build APK** lalu klik **Run workflow** (atau push commit).
+5. Setelah selesai, buka hasil run dan unduh artifact **KameraNative-debug-apk**.
+
+## Catatan penting tentang kesetaraan fitur
+Ini adalah fondasi aplikasi kamera native yang benar-benar memakai CameraX, bukan konversi penuh semua fitur dari aplikasi WebView asal. Fitur lanjutan seperti Motion Photo satu-file, filter foto/video, mode malam komputasional, portrait/depth, grid/level, timer, exposure slider, HEIF, serta seluruh panel Liquid Glass belum dimigrasikan. Saya sengaja mencantumkannya agar tidak diklaim sudah berfungsi. Kualitas/zoom juga bergantung kemampuan kamera perangkat.
