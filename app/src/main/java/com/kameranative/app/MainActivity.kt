@@ -14,6 +14,7 @@ import android.view.View
 import android.widget.*
 import androidx.activity.ComponentActivity
 import androidx.camera.core.*
+import androidx.camera.core.Camera as CameraX
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.*
 import androidx.camera.view.PreviewView
@@ -34,7 +35,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var root: FrameLayout
     private lateinit var cameraExecutor: ExecutorService
     private var provider: ProcessCameraProvider? = null
-    private var camera: Camera? = null
+    private var camera: CameraX? = null
     private var imageCapture: ImageCapture? = null
     private var videoCapture: VideoCapture<Recorder>? = null
     private var recording: Recording? = null
@@ -549,10 +550,10 @@ class MainActivity : ComponentActivity() {
             "Rasio: ${listOf("4:3", "16:9", "1:1")[ratio]}",
             "Grid: ${if (gridEnabled) "Aktif" else "Mati"}",
             "Live Photo: ${if (livePhoto) "Aktif (satu file)" else "Mati"}",
-            "Resolusi video: ${videoQuality.name}"
+            "Resolusi video: ${videoQuality.toString()}"
         )
         val evRange = camera?.cameraInfo?.exposureState?.exposureCompensationRange
-        if (evRange != null && (evRange.lower != 0 || evRange.upper != 0)) labelsList.add("Exposure: $exposure EV")
+        if (evRange != null && (evRange.getLower() != 0 || evRange.getUpper() != 0)) labelsList.add("Exposure: $exposure EV")
         if (camera?.cameraInfo?.hasFlashUnit() == true) labelsList.add("Flash foto: ${when (photoFlashMode) { ImageCapture.FLASH_MODE_AUTO -> "Auto"; ImageCapture.FLASH_MODE_ON -> "On"; else -> "Off" }}")
         labelsList.add("Info fitur")
         val labels = labelsList.toTypedArray()
@@ -588,10 +589,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showExposure() {
-        val max = camera?.cameraInfo?.exposureState?.exposureCompensationRange?.upper ?: 0
-        val min = camera?.cameraInfo?.exposureState?.exposureCompensationRange?.lower ?: 0
+        val max = camera?.cameraInfo?.exposureState?.exposureCompensationRange?.getUpper() ?: 0
+        val min = camera?.cameraInfo?.exposureState?.exposureCompensationRange?.getLower() ?: 0
         if (max == 0 && min == 0) { toast("Exposure tidak didukung"); return }
-        val seek = SeekBar(this).apply { this.max = max - min; progress = exposure - min }
+        val seek = SeekBar(this).apply { this.max = (max - min).coerceAtLeast(0); progress = (exposure - min).coerceIn(0, this.max) }
         android.app.AlertDialog.Builder(this).setTitle("Exposure (EV)")
             .setView(seek).setPositiveButton("Selesai") { _, _ ->
                 exposure = seek.progress + min
@@ -615,7 +616,7 @@ class MainActivity : ComponentActivity() {
         try { startActivity(intent) } catch (_: Exception) { toast("Galeri tidak ditemukan") }
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 41 && hasCameraPermission()) startCamera() else if (::status.isInitialized) toast("Izin kamera diperlukan")
     }
